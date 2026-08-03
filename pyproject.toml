@@ -1,0 +1,22 @@
+[project]
+name = "preview-video-temporary"
+version = "1.0.0"
+description = "Preview native ComfyUI VIDEO output without permanently saving every generation."
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Repository = "https://github.com/elgalardi/ComfyUI-PreviewVideoTemporary"
+Documentation = "https://github.com/elgalardi/ComfyUI-PreviewVideoTemporary#readme"
+"Bug Tracker" = "https://github.com/elgalardi/ComfyUI-PreviewVideoTemporary/issues"
+
+[tool.comfy]
+PublisherId = "elgalardi"
+DisplayName = "Preview Video (Temporary)"
+Icon = "https://raw.githubusercontent.com/elgalardi/ComfyUI-PreviewVideoTemporary/main/icon.svg"
+requires-comfyui = ">=0.30.0"
