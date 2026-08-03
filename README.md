@@ -1,4 +1,4 @@
-# Preview Video (Temporary) for ComfyUI
+# Preview Video for ComfyUI
 
 A missing companion to ComfyUI's built-in **Save Video** node: preview native
 `VIDEO` output directly in the graph without permanently saving every test
@@ -20,6 +20,9 @@ look. This node provides that preview-only workflow.
 - Provides optional H.264 re-encoding and CRF control.
 - Passes the original `VIDEO` through its output for further processing.
 - Writes only to ComfyUI's temporary directory, never to `output`.
+- Optionally embeds VHS-compatible workflow metadata in the preview video.
+- Videos saved from the preview menu can restore their workflow when dragged
+  back into ComfyUI.
 - Has no third-party dependencies.
 
 Temporary files remain eligible for ComfyUI's normal temporary-file cleanup.
@@ -28,7 +31,7 @@ Temporary files remain eligible for ComfyUI's normal temporary-file cleanup.
 
 ### ComfyUI Manager
 
-Search for **Preview Video (Temporary)** in ComfyUI Manager and install it.
+Search for **Preview Video** in ComfyUI Manager and install it.
 
 ### Manual
 
@@ -41,7 +44,7 @@ git clone https://github.com/elgalardi/ComfyUI-PreviewVideoTemporary.git
 Restart ComfyUI, then search the node library for:
 
 ```text
-Preview Video (Temporary)
+Preview Video
 ```
 
 ## Usage
@@ -49,6 +52,11 @@ Preview Video (Temporary)
 Connect any native `VIDEO` output to the node's `video` input. Leave `format`
 and `codec` on `auto` for the fastest and most compatible behavior. Use H.264
 re-encode only when you need a specific CRF.
+
+Leave `include_workflow_metadata` enabled to embed the workflow in the temporary
+preview. You can then right-click the preview, save the video, and drag that
+file back into ComfyUI to restore its workflow. This metadata format is
+compatible with Video Helper Suite.
 
 This is an output node, so it can execute a preview branch without requiring a
 Save Video node.

@@ -1,6 +1,6 @@
 [project]
 name = "preview-video-temporary"
-version = "1.0.0"
+version = "1.1.0"
 description = "Preview native ComfyUI VIDEO output without permanently saving every generation."
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -17,6 +17,6 @@ Documentation = "https://github.com/elgalardi/ComfyUI-PreviewVideoTemporary#read
 
 [tool.comfy]
 PublisherId = "elgalardi"
-DisplayName = "Preview Video (Temporary)"
+DisplayName = "Preview Video"
 Icon = "https://raw.githubusercontent.com/elgalardi/ComfyUI-PreviewVideoTemporary/main/icon.svg"
 requires-comfyui = ">=0.30.0"

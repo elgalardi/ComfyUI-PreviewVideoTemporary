@@ -1,8 +1,37 @@
+import json
 import os
+import uuid
 
+import av
 import folder_paths
 from comfy_api.latest import ComfyExtension, Input, Types, io, ui
+from comfy.cli_args import args
 from typing_extensions import override
+
+
+def _remux_with_vhs_comment(source_path: str, output_path: str, metadata: dict) -> None:
+    """Stream-copy an MP4 while writing the classic comment atom VHS reads."""
+    with av.open(source_path, mode="r") as source:
+        with av.open(
+            output_path,
+            mode="w",
+            format="mp4",
+            options={"movflags": "faststart"},
+        ) as output:
+            output.metadata["comment"] = json.dumps(metadata)
+            stream_map = {}
+            for stream in source.streams:
+                if stream.codec_context is None:
+                    continue
+                stream_map[stream] = output.add_stream_from_template(
+                    stream,
+                    opaque=True,
+                )
+
+            for packet in source.demux():
+                if packet.stream in stream_map and packet.dts is not None:
+                    packet.stream = stream_map[packet.stream]
+                    output.mux(packet)
 
 
 class PreviewVideoTemporary(io.ComfyNode):
@@ -12,8 +41,13 @@ class PreviewVideoTemporary(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="PreviewVideoTemporary",
-            display_name="Preview Video (Temporary)",
-            search_aliases=["preview video", "temporary video", "video preview"],
+            display_name="Preview Video",
+            search_aliases=[
+                "preview video",
+                "temporary video",
+                "video preview",
+                "preview video temporary",
+            ],
             category="video",
             essentials_category="Basics",
             description=(
@@ -22,6 +56,15 @@ class PreviewVideoTemporary(io.ComfyNode):
             ),
             inputs=[
                 io.Video.Input("video", tooltip="The video to preview."),
+                io.Boolean.Input(
+                    "include_workflow_metadata",
+                    default=True,
+                    tooltip=(
+                        "Embed the workflow in the preview file. A video saved from "
+                        "the preview's right-click menu can then restore the workflow "
+                        "when dragged into ComfyUI with Video Helper Suite installed."
+                    ),
+                ),
                 io.Combo.Input(
                     "format",
                     options=Types.VideoContainer.as_input(),
@@ -62,6 +105,7 @@ class PreviewVideoTemporary(io.ComfyNode):
                     tooltip="The codec used for the temporary preview.",
                 ),
             ],
+            hidden=[io.Hidden.prompt, io.Hidden.extra_pnginfo],
             is_output_node=True,
             outputs=[io.Video.Output("video")],
         )
@@ -70,6 +114,7 @@ class PreviewVideoTemporary(io.ComfyNode):
     def execute(
         cls,
         video: Input.Video,
+        include_workflow_metadata: bool,
         format: str,
         codec: io.DynamicCombo.Type,
     ) -> io.NodeOutput:
@@ -84,13 +129,45 @@ class PreviewVideoTemporary(io.ComfyNode):
             height,
         )
         file = f"{filename}_{counter:05}_.{Types.VideoContainer.get_extension(format)}"
-        video.save_to(
-            os.path.join(full_folder, file),
-            format=Types.VideoContainer(format),
-            codec=codec_name,
-            metadata=None,
-            crf=encoding.get("crf"),
-        )
+        metadata = None
+        if include_workflow_metadata and not args.disable_metadata:
+            vhs_comment = {}
+
+            if cls.hidden.extra_pnginfo is not None:
+                vhs_comment.update(cls.hidden.extra_pnginfo)
+
+            if cls.hidden.prompt is not None:
+                # VHS historically stores the API prompt as a JSON string.
+                vhs_comment["prompt"] = json.dumps(cls.hidden.prompt)
+
+            metadata = vhs_comment
+
+        output_path = os.path.join(full_folder, file)
+        if metadata is None:
+            video.save_to(
+                output_path,
+                format=Types.VideoContainer(format),
+                codec=codec_name,
+                metadata=None,
+                crf=encoding.get("crf"),
+            )
+        else:
+            temp_path = os.path.join(
+                temp_dir,
+                f"preview_video_metadata_{uuid.uuid4().hex}.mp4",
+            )
+            try:
+                video.save_to(
+                    temp_path,
+                    format=Types.VideoContainer(format),
+                    codec=codec_name,
+                    metadata=None,
+                    crf=encoding.get("crf"),
+                )
+                _remux_with_vhs_comment(temp_path, output_path, metadata)
+            finally:
+                if os.path.exists(temp_path):
+                    os.remove(temp_path)
 
         return io.NodeOutput(
             video,
