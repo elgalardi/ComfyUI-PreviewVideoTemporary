@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 - 2026-08-05
+
+- Renamed the GitHub repository to `ComfyUI-PreviewVideo` and updated all
+  repository, documentation, issue tracker, icon, and installation links.
+
 ## 1.2.0 - 2026-08-05
 
 - Added ComfyUI filename-template expansion, including date patterns such as
