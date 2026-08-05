@@ -40,7 +40,7 @@ Search for **Preview Video** in ComfyUI Manager and install it.
 Clone this repository into `ComfyUI/custom_nodes`:
 
 ```bash
-git clone https://github.com/elgalardi/ComfyUI-PreviewVideoTemporary.git
+git clone https://github.com/elgalardi/ComfyUI-PreviewVideo.git
 ```
 
 Restart ComfyUI, then search the node library for:
