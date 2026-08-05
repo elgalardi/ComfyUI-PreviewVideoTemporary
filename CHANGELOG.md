@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.2.0 - 2026-08-05
+
+- Added ComfyUI filename-template expansion, including date patterns such as
+  `%date:yyyy-MM-dd%`.
+- Fixed the first generated video appearing collapsed until the node was
+  manually resized.
+- Added a customizable preview filename that is also used as the suggested
+  filename when saving the video from the preview menu.
+- Added an explicit **Save video** node-menu action so browsers preserve the
+  configured filename consistently, matching VHS behavior.
+- The native player's three-dot **Download** action now receives the configured
+  filename instead of naming every download `view`.
+- Added a compact preview summary with resolution, frame count, frame rate, and
+  duration.
+- Reduced the native preview widget's minimum height for this node so it remains
+  freely resizable after a video has loaded.
+- Updated preview detection for current ComfyUI frontend widgets instead of
+  depending on a single hard-coded native minimum height.
+
 ## 1.1.0 - 2026-08-03
 
 - Renamed the visible preview node to `Preview Video` while preserving its node ID.
