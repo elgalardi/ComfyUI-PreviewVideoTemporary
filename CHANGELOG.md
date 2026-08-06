@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.3 - 2026-08-06
+
+- Removed the custom video sizing and minimum-height overrides so Preview Video
+  now uses the same native preview layout, aspect-ratio handling, and resize
+  behavior as ComfyUI's Save Video node.
+- Retained temporary storage, workflow metadata, named downloads, and the media
+  information footer.
+
 ## 1.2.2 - 2026-08-06
 
 - Fixed the first generated video remaining collapsed until the node was
