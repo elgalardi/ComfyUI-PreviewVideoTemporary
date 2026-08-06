@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.2 - 2026-08-06
+
+- Fixed the first generated video remaining collapsed until the node was
+  manually resized. The preview now receives a one-time aspect-aware initial
+  height after the browser loads its media dimensions.
+- Preserved unrestricted manual resizing after the initial layout correction.
+
 ## 1.2.1 - 2026-08-05
 
 - Renamed the GitHub repository to `ComfyUI-PreviewVideo` and updated all

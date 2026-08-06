@@ -5,6 +5,8 @@ import { applyTextReplacements } from "../../scripts/utils.js";
 const NODE_ID = "PreviewVideoTemporary";
 const INFO_HEIGHT = 22;
 const MIN_PREVIEW_HEIGHT = 24;
+const INITIAL_PREVIEW_HEIGHT = 180;
+const MAX_INITIAL_PREVIEW_HEIGHT = 480;
 
 function firstValue(value) {
     return Array.isArray(value) ? value[0] : value;
@@ -34,25 +36,41 @@ function refreshFirstVideoLayout(node, video) {
     if (!node.previewVideoLayoutPending || !video) return;
 
     const refresh = () => {
-        if (!node.previewVideoLayoutPending || !video.videoWidth) return;
+        if (
+            !node.previewVideoLayoutPending ||
+            !video.videoWidth ||
+            !video.videoHeight
+        ) return;
         node.previewVideoLayoutPending = false;
+        node.previewVideoHasLaidOut = true;
 
         requestAnimationFrame(() => {
-            const width = node.size[0];
-            const currentHeight = node.size[1];
-
-            // A real size change makes LiteGraph recalculate a newly-created
-            // DOM preview instead of leaving it at its placeholder height.
-            node.setSize([width, currentHeight + 1]);
             requestAnimationFrame(() => {
-                const computed = node.computeSize?.([width, currentHeight]);
-                const computedHeight = Number(computed?.[1]);
-                node.setSize([
-                    width,
-                    Number.isFinite(computedHeight)
-                        ? Math.max(currentHeight, computedHeight)
-                        : currentHeight,
-                ]);
+                const width = Number(node.size?.[0]) || 320;
+                const currentHeight = Number(node.size?.[1]) || 0;
+                const availableWidth = Math.max(1, width - 16);
+                const aspectHeight =
+                    availableWidth * video.videoHeight / video.videoWidth;
+                const previewHeight = Math.min(
+                    MAX_INITIAL_PREVIEW_HEIGHT,
+                    Math.max(INITIAL_PREVIEW_HEIGHT, aspectHeight),
+                );
+
+                const videoWidget = (node.widgets ?? []).find((widget) => {
+                    if (widget === node.previewVideoInfoWidget) return false;
+                    const element = getWidgetElement(widget);
+                    return (
+                        element === video ||
+                        element?.querySelector?.("video") === video
+                    );
+                });
+                const widgetTop = Number(videoWidget?.last_y);
+                const targetFromWidget = Number.isFinite(widgetTop)
+                    ? widgetTop + previewHeight + INFO_HEIGHT + 12
+                    : currentHeight + previewHeight;
+
+                node.setSize([width, Math.max(currentHeight, targetFromWidget)]);
+                node.onResize?.(node.size);
                 node.graph?.setDirtyCanvas(true, true);
             });
         });
@@ -61,6 +79,8 @@ function refreshFirstVideoLayout(node, video) {
     if (!video.previewVideoMetadataListener) {
         video.previewVideoMetadataListener = true;
         video.addEventListener("loadedmetadata", refresh);
+        video.addEventListener("loadeddata", refresh);
+        video.addEventListener("canplay", refresh);
     }
     if (video.readyState >= HTMLMediaElement.HAVE_METADATA) refresh();
 }
@@ -182,6 +202,7 @@ app.registerExtension({
             });
 
             this.previewVideoInfoElement = element;
+            this.previewVideoHasLaidOut = false;
             this.previewVideoInfoWidget = this.addDOMWidget(
                 "video_info",
                 "preview_video_info",
@@ -213,7 +234,7 @@ app.registerExtension({
 
             if (media) this.previewVideoMedia = media;
             if (downloadName) this.previewVideoDownloadName = downloadName;
-            this.previewVideoLayoutPending = true;
+            this.previewVideoLayoutPending = !this.previewVideoHasLaidOut;
 
             if (info && this.previewVideoInfoElement) {
                 this.previewVideoInfoElement.textContent = info;
